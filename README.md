@@ -76,7 +76,7 @@ Put images in `src/assets/projects/<project>/` and list them under `screenshots:
 1. Push this repo to GitHub.
 2. **Vercel:** import the repo. Framework preset "Astro". No settings to change.
    **Cloudflare Pages:** create a project from the repo. Build command `npm run build`, output directory `dist`, and set the environment variable `NODE_VERSION=20`.
-3. Once you have a domain, set the environment variable `SITE_URL` (for example `https://abhishekpande.dev`) and redeploy. It feeds the canonical links, sitemap, Open Graph tags and structured data. Until then the platform's preview URL is used.
+3. The live address is `https://abhishekpande.vercel.app`, set as the default in `astro.config.mjs`. When you move to a custom domain, set the environment variable `SITE_URL` (for example `https://abhishekpande.dev`) and redeploy. It feeds the canonical links, sitemap, Open Graph tags and structured data.
 
 ## The resume PDF
 
