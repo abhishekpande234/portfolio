@@ -1,0 +1,146 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/bricolage-grotesque/wght.css';
+@import '@fontsource-variable/figtree/index.css';
+
+/* Colour tokens. Light is the default; dark follows the system or the toggle.
+   Contrast (WCAG): ink on paper 17:1, muted on paper 6.8:1, ink on accent 6.0:1,
+   accent-text on paper 5.4:1 (light), accent-text on paper 7.3:1 (dark). */
+:root {
+  --paper: #fbf7f0;
+  --surface: #f4ede0;
+  --ink: #14110f;
+  --muted: #5e564c;
+  --line: #e4dacb;
+  --edge: #8f8575;
+  --accent: #ff5a36;
+  --on-accent: #14110f;
+  --accent-text: #b8391b;
+  --panel: #14110f;
+  --on-panel: #f4eee4;
+  --panel-accent: #ff7a59;
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  --paper: #14110f;
+  --surface: #201b17;
+  --ink: #f4eee4;
+  --muted: #b9af9f;
+  --line: #332c26;
+  --edge: #8a7f70;
+  --accent: #ff7a59;
+  --on-accent: #14110f;
+  --accent-text: #ff7a59;
+  --panel: #201b17;
+  --on-panel: #f4eee4;
+  --panel-accent: #ff7a59;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-display: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-body: 'Figtree Variable', ui-sans-serif, system-ui, sans-serif;
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-edge: var(--edge);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-accent-text: var(--accent-text);
+  --color-panel: var(--panel);
+  --color-on-panel: var(--on-panel);
+  --color-panel-accent: var(--panel-accent);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+  }
+  :focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+  .on-panel :focus-visible { outline-color: var(--on-panel); }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+  }
+}
+
+@layer components {
+  .wrap { max-width: 70rem; margin-inline: auto; padding-inline: 1.25rem; }
+  @media (min-width: 640px) { .wrap { padding-inline: 2rem; } }
+  .eyebrow { font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+    min-height: 3.25rem; padding-inline: 1.75rem; border-radius: 999px;
+    font-weight: 700; font-size: 1.0625rem; text-decoration: none;
+    transition: transform 0.15s ease-out, background-color 0.15s ease-out;
+  }
+  .btn:active { transform: translateY(2px); }
+  .btn-accent { background: var(--accent); color: var(--on-accent); }
+  .btn-accent:hover { background: color-mix(in srgb, var(--accent) 88%, var(--ink)); }
+  .btn-ghost { border: 1.5px solid var(--ink); color: var(--ink); }
+  .btn-ghost:hover { background: var(--ink); color: var(--paper); }
+  .chip { display: inline-block; padding: 0.4rem 0.9rem; border-radius: 999px; border: 1.5px solid var(--edge); font-size: 1rem; font-weight: 500; }
+  .link { color: var(--accent-text); font-weight: 700; text-underline-offset: 0.25em; }
+  .link:hover { text-decoration-thickness: 2px; }
+  .card { background: var(--surface); border-radius: 1.75rem; }
+
+  /* Case study body, rendered from Markdown */
+  .prose { max-width: 42rem; }
+  .prose > * + * { margin-top: 1rem; }
+  .prose h2 { font-size: 2.125rem; margin-top: 3.25rem; scroll-margin-top: 5rem; }
+  .prose h2:first-child { margin-top: 0; }
+  .prose p, .prose li { font-size: 1.125rem; }
+  .prose ol, .prose ul { padding-left: 1.4rem; }
+  .prose ol { list-style: decimal; }
+  .prose ul { list-style: disc; }
+  .prose li + li { margin-top: 0.75rem; }
+  .prose li::marker { color: var(--accent-text); font-weight: 700; }
+  .prose strong { font-weight: 700; }
+  .prose code { font-size: 0.95em; background: var(--surface); padding: 0.1em 0.4em; border-radius: 0.4em; }
+  .prose a { color: var(--accent-text); font-weight: 600; }
+}
+
+/* Spider-sense: three tingle lines flash around a button on hover or keyboard focus. */
+@layer components {
+  .btn { position: relative; }
+  .btn::after {
+    content: '';
+    position: absolute;
+    left: -1.35rem;
+    top: -1.15rem;
+    width: 2.1rem;
+    height: 1.9rem;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='30' viewBox='0 0 34 30' fill='none' stroke='%23ff5a36' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M30 26 21 15M17 28 6 23M27 12 25 2'/%3E%3C/svg%3E") no-repeat center / contain;
+    opacity: 0;
+    pointer-events: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .btn:hover::after, .btn:focus-visible::after { animation: tingle 0.7s ease-out; }
+    @keyframes tingle {
+      0% { opacity: 0; transform: scale(0.5) translate(8px, 8px); }
+      35% { opacity: 1; transform: scale(1.1); }
+      100% { opacity: 0; transform: scale(1); }
+    }
+  }
+}

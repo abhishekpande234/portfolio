@@ -1,0 +1,41 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import CanvasDemo from './CanvasDemo.astro';
+import Web from './Web.astro';
+
+interface Props { entry: CollectionEntry<'projects'>; featured?: boolean }
+const { entry, featured = false } = Astro.props;
+const d = entry.data;
+const href = `/projects/${entry.id}/`;
+const hasVisual = d.demo === 'canvas' || d.screenshots.length > 0;
+---
+<article class:list={['card relative overflow-hidden', featured ? 'p-7 sm:p-11' : 'p-7 sm:p-9']}>
+  <Web class="pointer-events-none absolute right-0 top-0 hidden text-ink opacity-[0.07] sm:block" />
+  <div class:list={['relative flex flex-wrap gap-x-12 gap-y-8', featured && hasVisual ? 'items-center' : 'flex-col']}>
+    <div class:list={['flex min-w-0 flex-col gap-4', featured && hasVisual ? 'flex-[1_1_22rem]' : '']}>
+      <p class="eyebrow">{d.kind} · {d.stack}</p>
+      <h3 class:list={['text-[2.125rem]', featured && 'sm:text-[2.5rem]']}>
+        <a href={href} class="no-underline after:absolute after:inset-0 after:content-['']" aria-label={`${d.title}: read the case study`}>{d.title}</a>
+      </h3>
+      <p class="m-0">{d.summary}</p>
+      {d.note && <p class="m-0 text-[0.9375rem] text-muted">{d.note}</p>}
+      <p class="relative z-10 m-0 flex flex-wrap items-center gap-x-5 gap-y-1">
+        <a href={href} class="link">Read the case study →</a>
+        {d.links.map((l) => <a href={l.href} class="link !font-semibold" rel="noopener" target="_blank">{l.label}<span class="sr-only"> (opens in a new tab)</span></a>)}
+      </p>
+    </div>
+    {d.demo === 'canvas' && (
+      <div class="relative z-10 min-w-0 flex-[1_1_22rem]"><CanvasDemo /></div>
+    )}
+    {d.screenshots.length > 0 && (
+      <div class="flex flex-[1_1_22rem] justify-center gap-4">
+        {d.screenshots.slice(0, 2).map((s) => (
+          <div class="w-[9.5rem] rounded-[1.6rem] bg-[#14110f] p-[0.4rem]">
+            <Image src={s.src} alt={s.alt} widths={[240, 480]} sizes="152px" loading="lazy" class="block w-full rounded-[1.25rem]" />
+          </div>
+        ))}
+      </div>
+    )}
+  </div>
+</article>

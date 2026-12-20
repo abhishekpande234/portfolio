@@ -1,0 +1,213 @@
+---
+// Spider-Man nods. All original shapes, no logo and no character art.
+//  1. A spider on a thread at the right edge. The thread lengthens as you scroll.
+//  2. Press the spider to arm its web-shooter: click anywhere to shoot a web. Esc or the spider again to stop.
+//  3. Spider-sense tingle lines around buttons (CSS, see global.css).
+//  4. Konami code spreads webs over the corners and shows a toast.
+//  5. A tab-title joke, a console message, and a comment in the page source.
+---
+<div id="spider" class="spider" aria-live="off">
+  <span class="spider-thread" aria-hidden="true"></span>
+  <button type="button" class="spider-btn" aria-pressed="false" aria-label="A spider on a thread. Press it to arm its web-shooter, then click anywhere to shoot a web.">
+    <svg class="spider-body" aria-hidden="true" width="46" height="46" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M10 14 4 10 2 14M10 16 3 17 2 22M10.5 18 5 23.5M11 12 7 6M18 14l6-4 2 4M18 16l7 1 1 5M17.5 18l5.5 5.5M17 12l4-6"></path>
+      <ellipse cx="14" cy="17" rx="4.4" ry="5.2" fill="currentColor"></ellipse>
+      <circle cx="14" cy="9.8" r="2.7" fill="currentColor"></circle>
+      <circle cx="14" cy="17.5" r="1.7" fill="#ff5a36" stroke="none"></circle>
+    </svg>
+  </button>
+  <div class="spider-bubble" role="status" hidden></div>
+</div>
+
+<svg id="web-layer" class="web-layer" aria-hidden="true" width="100%" height="100%"></svg>
+
+<div id="konami-webs" class="konami-webs" aria-hidden="true">
+  <svg class="kw kw-tl" width="260" height="260" viewBox="0 0 160 160" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M160 0 160 150M160 0 102 139M160 0 54 106M160 0 21 57M160 0 10 0"></path><path d="M160 40 145 37 132 28 123 15 120 0M160 80 129 74 103 57 86 31 80 0M160 120 114 111 75 85 49 46 40 0"></path></svg>
+  <svg class="kw kw-tr" width="260" height="260" viewBox="0 0 160 160" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M160 0 160 150M160 0 102 139M160 0 54 106M160 0 21 57M160 0 10 0"></path><path d="M160 40 145 37 132 28 123 15 120 0M160 80 129 74 103 57 86 31 80 0M160 120 114 111 75 85 49 46 40 0"></path></svg>
+  <svg class="kw kw-bl" width="260" height="260" viewBox="0 0 160 160" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M160 0 160 150M160 0 102 139M160 0 54 106M160 0 21 57M160 0 10 0"></path><path d="M160 40 145 37 132 28 123 15 120 0M160 80 129 74 103 57 86 31 80 0M160 120 114 111 75 85 49 46 40 0"></path></svg>
+  <svg class="kw kw-br" width="260" height="260" viewBox="0 0 160 160" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M160 0 160 150M160 0 102 139M160 0 54 106M160 0 21 57M160 0 10 0"></path><path d="M160 40 145 37 132 28 123 15 120 0M160 80 129 74 103 57 86 31 80 0M160 120 114 111 75 85 49 46 40 0"></path></svg>
+</div>
+<div id="toast" class="toast" role="status" hidden></div>
+
+<style is:global>
+  .spider { position: fixed; top: 0; right: 4px; z-index: 40; width: 46px; display: flex; flex-direction: column; align-items: center; pointer-events: none; color: var(--ink); }
+  .spider-thread { display: block; width: 1.5px; height: var(--thread, 90px); background: currentColor; opacity: 0.6; }
+  .spider-btn { pointer-events: auto; margin-top: -6px; width: 46px; height: 46px; padding: 0; border: 0; background: transparent; color: inherit; cursor: pointer; transform-origin: 50% 0; border-radius: 999px; }
+  .spider-btn:hover .spider-body, .spider[data-armed='true'] .spider-body { transform: scale(1.15); }
+  .spider-body { display: block; transition: transform 0.15s ease-out; }
+  .spider[data-armed='true'] .spider-btn { outline: 3px solid var(--accent); outline-offset: 0; }
+  .spider-bubble { position: absolute; top: calc(var(--thread, 90px) - 4px); right: 52px; width: max-content; max-width: 14rem; background: var(--surface); color: var(--ink); border: 1.5px solid var(--ink); border-radius: 14px 14px 4px 14px; padding: 0.55rem 0.85rem; font-size: 0.9rem; line-height: 1.35; font-weight: 600; pointer-events: none; }
+  .spider-bubble[hidden] { display: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .spider-btn { animation: swing 3.6s ease-in-out infinite; }
+    .spider-btn:hover, .spider[data-armed='true'] .spider-btn { animation-play-state: paused; }
+    @keyframes swing { 0%, 100% { transform: rotate(5deg); } 50% { transform: rotate(-5deg); } }
+  }
+  body[data-armed='true'] { cursor: crosshair; }
+  @media (max-width: 639px) {
+    .spider { right: 0; width: 44px; }
+    .spider-btn { width: 44px; height: 44px; }
+    .spider-body { width: 32px; height: 32px; margin-inline: auto; }
+    .spider-bubble { right: 46px; max-width: 11rem; }
+  }
+
+  .web-layer { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 39; pointer-events: none; color: var(--ink); }
+  .web-layer .strand { stroke: currentColor; stroke-width: 2; stroke-linecap: round; fill: none; }
+  .web-layer .splat { stroke: currentColor; stroke-width: 1.6; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .web-layer .spot { fill: var(--accent); }
+  @media (prefers-reduced-motion: no-preference) {
+    .web-layer .strand { stroke-dasharray: var(--len); stroke-dashoffset: var(--len); animation: shoot 0.18s ease-out forwards; }
+    .web-layer .splat { transform-box: fill-box; transform-origin: center; animation: splat 0.25s 0.15s ease-out both; }
+    .web-layer .web-shot { animation: web-fade 5s 0.2s linear forwards; }
+    @keyframes web-fade { 0%, 60% { opacity: 1; } 100% { opacity: 0; } }
+    @keyframes shoot { to { stroke-dashoffset: 0; } }
+    @keyframes splat { from { transform: scale(0.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  }
+
+  .konami-webs { position: fixed; inset: 0; z-index: 38; pointer-events: none; color: var(--ink); opacity: 0; }
+  .konami-webs[data-on='true'] { opacity: 0.45; }
+  @media (prefers-reduced-motion: no-preference) { .konami-webs { transition: opacity 0.6s; } }
+  .kw { position: absolute; }
+  .kw-tr { top: 0; right: 0; }
+  .kw-tl { top: 0; left: 0; transform: scaleX(-1); }
+  .kw-br { bottom: 0; right: 0; transform: scaleY(-1); }
+  .kw-bl { bottom: 0; left: 0; transform: scale(-1, -1); }
+
+  .toast { position: fixed; left: 50%; bottom: 1.5rem; transform: translateX(-50%); z-index: 60; max-width: min(92vw, 28rem); background: var(--panel); color: var(--on-panel); border-radius: 999px; padding: 0.85rem 1.4rem; font-weight: 700; text-align: center; box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.5); }
+  .toast[hidden] { display: none; }
+</style>
+
+<script>
+  const spider = document.getElementById('spider') as HTMLElement;
+  const btn = spider.querySelector('button') as HTMLButtonElement;
+  const bubble = spider.querySelector('.spider-bubble') as HTMLElement;
+  const layer = document.getElementById('web-layer') as unknown as SVGSVGElement;
+  const konamiWebs = document.getElementById('konami-webs') as HTMLElement;
+  const toast = document.getElementById('toast') as HTMLElement;
+  const NS = 'http://www.w3.org/2000/svg';
+  let armed = false;
+  let bubbleTimer: number | undefined;
+
+  // 1. Thread length follows scroll progress.
+  const setThread = () => {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    const p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+    const min = window.innerWidth < 640 ? 150 : 64; // below the header on phones
+    spider.style.setProperty('--thread', `${Math.round(min + p * (window.innerHeight - 190 - min))}px`);
+  };
+  let ticking = false;
+  window.addEventListener('scroll', () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => { setThread(); ticking = false; });
+  }, { passive: true });
+  window.addEventListener('resize', setThread);
+  // Defer the first layout read so it never competes with first paint.
+  const idle = (fn: () => void) => {
+    const ric = (window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
+    if (ric) ric.call(window, fn, { timeout: 1500 });
+    else setTimeout(fn, 200);
+  };
+  idle(setThread);
+
+  const say = (text: string, ms = 4200) => {
+    bubble.textContent = text;
+    bubble.hidden = false;
+    window.clearTimeout(bubbleTimer);
+    bubbleTimer = window.setTimeout(() => { bubble.hidden = true; }, ms);
+  };
+  const setArmed = (on: boolean) => {
+    armed = on;
+    spider.dataset.armed = String(on);
+    document.body.dataset.armed = String(on);
+    btn.setAttribute('aria-pressed', String(on));
+  };
+
+  // A first-visit hint, once per session.
+  let seen = false;
+  try { seen = sessionStorage.getItem('spider-hint') === '1'; } catch {}
+  if (!seen) {
+    window.setTimeout(() => {
+      if (!armed) say('Psst. Press me.', 5000);
+      try { sessionStorage.setItem('spider-hint', '1'); } catch {}
+    }, 2500);
+  }
+
+  // 2. Web-shooter.
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (armed) { setArmed(false); say('Thwip. Back to Flutter.'); }
+    else { setArmed(true); say('Web-shooter armed. Click anywhere. Esc to stop.', 6000); }
+  });
+  window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && armed) { setArmed(false); bubble.hidden = true; } });
+
+  const shoot = (x: number, y: number) => {
+    const r = btn.getBoundingClientRect();
+    const sx = r.left + r.width / 2;
+    const sy = r.top + r.height * 0.55;
+    const len = Math.hypot(x - sx, y - sy);
+    const g = document.createElementNS(NS, 'g');
+    const strand = document.createElementNS(NS, 'line');
+    strand.setAttribute('class', 'strand');
+    strand.setAttribute('x1', String(sx)); strand.setAttribute('y1', String(sy));
+    strand.setAttribute('x2', String(x)); strand.setAttribute('y2', String(y));
+    strand.style.setProperty('--len', String(len));
+    g.appendChild(strand);
+    // Impact web: 8 spokes and two rings.
+    const splat = document.createElementNS(NS, 'g');
+    splat.setAttribute('class', 'splat');
+    const R = 34;
+    let d = '';
+    for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; d += `M${x} ${y}L${x + Math.cos(a) * R} ${y + Math.sin(a) * R}`; }
+    for (const rr of [14, 26]) {
+      for (let i = 0; i <= 8; i++) {
+        const a = (i / 8) * Math.PI * 2;
+        const rad = rr * (i % 2 ? 0.88 : 1);
+        d += `${i ? 'L' : 'M'}${x + Math.cos(a) * rad} ${y + Math.sin(a) * rad}`;
+      }
+    }
+    const path = document.createElementNS(NS, 'path');
+    path.setAttribute('d', d);
+    splat.appendChild(path);
+    const spot = document.createElementNS(NS, 'circle');
+    spot.setAttribute('class', 'spot'); spot.setAttribute('cx', String(x)); spot.setAttribute('cy', String(y)); spot.setAttribute('r', '3.5');
+    splat.appendChild(spot);
+    g.appendChild(splat);
+    layer.appendChild(g);
+    g.setAttribute('class', 'web-shot');
+    window.setTimeout(() => g.remove(), 5200);
+  };
+  document.addEventListener('click', (e) => {
+    if (!armed) return;
+    const t = e.target as Element;
+    if (t.closest('a, button, input, textarea, select, label, summary, canvas')) return;
+    shoot(e.clientX, e.clientY);
+  });
+
+  // 4. Konami code.
+  const code = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
+  let pos = 0;
+  let toastTimer: number | undefined;
+  window.addEventListener('keydown', (e) => {
+    if ((e.target as HTMLElement)?.closest?.('input, textarea, select')) return;
+    const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    pos = k === code[pos] ? pos + 1 : k === code[0] ? 1 : 0;
+    if (pos === code.length) {
+      pos = 0;
+      const on = konamiWebs.dataset.on !== 'true';
+      konamiWebs.dataset.on = String(on);
+      toast.textContent = on ? 'With great power comes great state management.' : 'Webs cleared.';
+      toast.hidden = false;
+      window.clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(() => { toast.hidden = true; }, 4500);
+    }
+  });
+
+  // 5. Tab title and console.
+  const title = document.title;
+  document.addEventListener('visibilitychange', () => {
+    document.title = document.hidden ? 'Spidey-sense tingling. Come back!' : title;
+  });
+  console.log('%cSpidey-sense tingling.', 'font:700 16px system-ui;color:#ff5a36');
+  console.log('Poking around? Try the spider on the right, or the Konami code. The source is on GitHub.');
+</script>

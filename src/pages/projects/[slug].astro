@@ -1,0 +1,78 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import CanvasDemo from '../../components/CanvasDemo.astro';
+import { Image } from 'astro:assets';
+import { person } from '../../site';
+
+export async function getStaticPaths() {
+  const all = (await getCollection('projects', ({ data }) => !data.draft)).sort((a, b) => a.data.order - b.data.order);
+  return all.map((entry, i) => ({
+    params: { slug: entry.id },
+    props: { entry, next: all[(i + 1) % all.length], count: all.length },
+  }));
+}
+const { entry, next, count } = Astro.props;
+const { Content, headings } = await render(entry);
+const d = entry.data;
+const toc = headings.filter((h) => h.depth === 2);
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CreativeWork',
+  name: d.title,
+  description: d.description,
+  author: { '@type': 'Person', name: person.name },
+};
+---
+<Base title={`${d.title} case study | ${person.name}`} description={d.description} type="article" jsonLd={jsonLd}>
+  <div class="wrap pb-20">
+    <p class="m-0 py-3"><a href="/#work" class="link">← All projects</a></p>
+    <header class="flex flex-col gap-4 pb-10 pt-6">
+      <p class="eyebrow">Case study · {d.kind} · {d.stack}</p>
+      <h1 class="text-[clamp(3rem,10vw,4.75rem)] leading-none tracking-[-0.03em]">{d.title}</h1>
+      <p class="m-0 max-w-[40rem] text-[clamp(1.25rem,3vw,1.5rem)] leading-[1.4]">{d.summary}</p>
+      {d.note && <p class="m-0 text-[0.9375rem] text-muted">{d.note}</p>}
+    </header>
+
+    {d.screenshots.length > 0 && (
+      <div class="card flex items-end justify-center gap-4 overflow-hidden px-6 pt-6">
+        {d.screenshots.map((s) => (
+          <div class="w-[11.5rem] flex-none rounded-t-[1.6rem] bg-[#14110f] p-[0.4rem] pb-0">
+            <Image src={s.src} alt={s.alt} widths={[300, 600]} sizes="184px" loading="lazy" class="block w-full rounded-t-[1.25rem]" />
+          </div>
+        ))}
+      </div>
+    )}
+
+    {d.demo === 'canvas' && (
+      <section id="try" class="card mb-2 flex flex-col items-center gap-4 px-6 py-9" aria-labelledby="try-title">
+        <h2 id="try-title" class="text-[2.125rem]">Try it</h2>
+        <CanvasDemo />
+      </section>
+    )}
+
+    <div class="flex flex-wrap items-start gap-x-16 gap-y-10 pt-12">
+      <nav aria-label="On this page" class="flex flex-[0_0_12.5rem] flex-col gap-2.5 text-base font-semibold lg:sticky lg:top-6">
+        <span class="eyebrow">On this page</span>
+        {d.demo === 'canvas' && <a href="#try" class="no-underline hover:underline">Try it</a>}
+        {toc.map((h) => <a href={`#${h.slug}`} class="no-underline hover:underline">{h.text}</a>)}
+        {d.links.length > 0 && <a href="#links" class="no-underline hover:underline">Links</a>}
+      </nav>
+      <div class="min-w-0 flex-[1_1_32rem]">
+        <div class="prose"><Content /></div>
+        {d.links.length > 0 && (
+          <section id="links" class="mt-14 flex max-w-[42rem] flex-col gap-4" aria-labelledby="links-title">
+            <h2 id="links-title" class="text-[2.125rem]">Links</h2>
+            <div class="flex flex-wrap gap-3">
+              {d.links.map((l) => <a href={l.href} class="btn btn-ghost !min-h-12" rel="noopener" target="_blank">{l.label}<span class="sr-only"> (opens in a new tab)</span></a>)}
+            </div>
+          </section>
+        )}
+      </div>
+    </div>
+
+    {count > 1 && (
+      <p class="m-0 mt-16 border-t-[1.5px] border-line pt-6"><span class="text-muted">Next project: </span><a href={`/projects/${next.id}/`} class="link">{next.data.title} →</a></p>
+    )}
+  </div>
+</Base>

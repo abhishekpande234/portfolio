@@ -1,0 +1,13 @@
+---
+import Base from '../layouts/Base.astro';
+import Web from '../components/Web.astro';
+---
+<Base title="Page not found | Abhishek Pande" description="This page does not exist." noindex>
+  <section class="wrap relative flex min-h-[55vh] flex-col items-start justify-center gap-5 overflow-hidden py-16">
+    <Web class="pointer-events-none absolute right-0 top-0 text-ink opacity-[0.1]" />
+    <p class="eyebrow">404</p>
+    <h1 class="text-[clamp(2.5rem,9vw,4.5rem)]">This page got caught in a web.</h1>
+    <p class="m-0 max-w-[32rem] text-muted">It is not here, and I would rather not guess where it went. The home page has everything.</p>
+    <a href="/" class="btn btn-accent">Back to the home page</a>
+  </section>
+</Base>
