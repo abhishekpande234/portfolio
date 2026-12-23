@@ -1,0 +1,21 @@
+{
+  "_about": "Shared by Android (core/src/test .../plan/FixtureTests) and iOS XCTest. now = 2026-01-14T10:00 (Wednesday), zone = UTC. kind: REMEMBER | REMINDER | EVENT | QUESTION | COMMAND. time is local HH:mm, date is yyyy-MM-dd, part is MORNING|AFTERNOON|EVENING|NIGHT, relativeMinutes is a number.",
+  "now": "2026-01-14T10:00:00Z",
+  "cases": [
+    { "say": "my passport is in the blue bag", "items": [ { "kind": "REMEMBER" } ] },
+    { "say": "remind me to call mom tomorrow at 6", "items": [ { "kind": "REMINDER", "title": "Call mom", "date": "2026-01-15", "time": "18:00" } ] },
+    { "say": "pay rent tomorrow morning", "items": [ { "kind": "REMINDER", "title": "Pay rent", "date": "2026-01-15", "part": "MORNING" } ] },
+    { "say": "dentist appointment on friday at 4", "items": [ { "kind": "EVENT", "title": "Dentist appointment", "date": "2026-01-16", "time": "16:00" } ] },
+    { "say": "lunch with Priya on saturday at 1", "items": [ { "kind": "EVENT", "title": "Lunch with Priya", "date": "2026-01-17", "time": "13:00" } ] },
+    { "say": "check the oven in 20 minutes", "items": [ { "kind": "REMINDER", "title": "Check the oven", "relativeMinutes": 20 } ] },
+    { "say": "call mom, pay the electricity bill, and buy milk", "items": [ { "kind": "REMINDER", "title": "Call mom" }, { "kind": "REMINDER", "title": "Pay the electricity bill" }, { "kind": "REMINDER", "title": "Buy milk" } ] },
+    { "say": "my keys are on the hook and remind me to call mom tomorrow evening and dentist appointment on friday at 4",
+      "items": [ { "kind": "REMEMBER" }, { "kind": "REMINDER", "title": "Call mom", "part": "EVENING" }, { "kind": "EVENT", "title": "Dentist appointment", "time": "16:00" } ] },
+    { "say": "call mom and dad", "items": [ { "kind": "REMINDER", "title": "Call mom and dad" } ] },
+    { "say": "wake me at 6 am", "items": [ { "kind": "REMINDER", "title": "Wake up", "time": "06:00" } ] },
+    { "say": "where is my passport", "items": [ { "kind": "QUESTION" } ] },
+    { "say": "I sleep at 1 am", "items": [ { "kind": "COMMAND", "sleep": "01:00" } ] },
+    { "say": "I wake up at 8", "items": [ { "kind": "COMMAND", "wake": "08:00" } ] },
+    { "say": "I sleep at that time", "items": [ { "kind": "COMMAND", "command": "AsleepAtThat" } ] }
+  ]
+}

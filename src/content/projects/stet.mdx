@@ -1,0 +1,103 @@
+---
+title: Stet
+order: 2
+kind: Personal
+stack: Kotlin and Swift
+summary: A memory assistant you simply talk to. Tell it where you put your passport and ask for it later. Give it a messy sentence and it plans your day.
+note: Private by design. No server and no account. Not in the stores yet.
+only: One breath can hold a reminder, a calendar event and a memory. Stet pulls them apart and finds each one a time that fits your day, on the phone, with no server.
+description: Case study of Stet, a private, offline voice memory assistant built natively in Kotlin for Android and Swift for iOS. 60-second film, live demo, system diagram and on-device AI measurements.
+role: The iPhone app came first, then Android. Not in the stores yet.
+demo: video
+flow:
+  - title: You say it
+    text: Your speech becomes text on the phone. Typing works too.
+    icon: say
+  - title: It splits
+    text: Only where a new thing starts, so "salt and pepper" stays together.
+    icon: split
+  - title: It decides
+    text: Memory, reminder, event, question or command. And how long it matters.
+    icon: sort
+  - title: It finds a time
+    text: A free half hour that suits the task, around your sleep and calendar.
+    icon: place
+  - title: It comes back
+    text: As an alarm, a calendar entry, or the answer when you ask.
+    icon: back
+---
+
+import StetVideo from '../../components/StetVideo.astro';
+import SayOnce from '../../components/SayOnce.astro';
+import SystemDiagram from '../../components/SystemDiagram.astro';
+import { stet } from '../../data/architecture';
+
+<div class="wide"><StetVideo chapters /></div>
+
+## The problem
+
+I tell myself where I put things and then forget. Notes apps do not help, because I never search them and they never clean up. A parking slot matters for hours. A borrowed drill matters until it comes back. A passport matters until I move it.
+
+I wanted one sentence in, and the right thing back at the right time, without sending anything to a server.
+
+## What makes it different
+
+I did not want an assistant that takes one command at a time and then asks you when. Stet takes the whole messy sentence, pulls it apart, and picks sensible times itself. It knows a call to mom belongs in the evening and a bill belongs in the morning, and it always tells you why it chose a time.
+
+Try it. Then press an hour in the day to make it busy, and watch the plan move.
+
+<SayOnce />
+
+This runs in your browser. The rules are ported from the Android app and pass the same test sentences the app has to pass. If you name a time when you would be asleep, Stet moves it and says so. In the app you can also say "I sleep at 1", and everything that now lands in your sleep is planned again.
+
+## Every memory has a lifetime
+
+This is what keeps Stet tidy without any work from you.
+
+| You say | Stet keeps it |
+|---|---|
+| "Parked at B2, slot 14" | For 6 hours, then it clears itself |
+| "My passport is in the blue bag" | Until you say it moved. The old place stays as history |
+| "Changed the AC filter" | Until it is due again. It learns your own rhythm after two rounds |
+| "Lent my drill to Rahul" | And asks in two weeks whether it came back |
+| "Car insurance expires on 3 March" | And warns you a month before |
+
+Passwords, PINs and door codes are spotted and locked away. Seeing one again needs your fingerprint, Face ID or screen lock.
+
+## How the system fits together
+
+All the thinking sits in a plain Kotlin module that cannot import Android, because Android is not on its classpath. It asks for what it needs through small interfaces, and the app module supplies the real microphone, database and alarms. So 227 tests of the actual behaviour run on a laptop, with no phone attached.
+
+<SystemDiagram data={stet} />
+
+The iPhone app came first and shares the remembering, searching and clean-up design, with Apple's on-device model and sentence embeddings. Planning around your calendar and the spoken back-and-forth are on Android today.
+
+## I tested AI against plain rules. The rules won.
+
+I expected a language model to split sentences better than my rules. So I measured it on a Galaxy S23, with 16 sentences I had labelled by hand.
+
+| Who splits the sentence | Correct | Time per answer |
+|---|---|---|
+| My rules | 14 of 16 | Instant |
+| Rules with Qwen 0.5B | 10 of 16 | 1.8 seconds |
+| Rules with Qwen 1.5B | 9 of 16 | 5.1 seconds |
+
+So the model is off by default for splitting. It is a small test, and I wrote both the rules and the labels, but it was enough to stop me shipping something slower and worse.
+
+Where a model does help, it may only propose. Its answer has to be valid, quote your own words and cover most of the sentence. Otherwise the rules answer.
+
+## The bug that taught me the most
+
+On Android, search matched everything.
+
+I had tuned the similarity limits on iPhone. The Android encoder scored even unrelated phrases between 0.75 and 0.93, because all its vectors lean the same way. Any limit I picked matched everything or nothing.
+
+The fix was to remove that shared lean: subtract the average of a fixed set of everyday phrases, then measure again. Unrelated pairs now score between -0.15 and 0.49, and related pairs between 0.56 and 0.94. A test checks that gap, so swapping the encoder would fail loudly.
+
+## What I would improve
+
+The rules still miss two of those 16 sentences, both long ones joined by "and".
+
+Gemini Nano reports "unavailable" on my Galaxy S23, so I have not measured it. I need a supported phone before I claim anything about it. Next is a compact built-in model that brings the same idea to low-end phones.
+
+The widget, saved places and the "Hey Stet" wake word are built, but they need more time with real people and real voices.

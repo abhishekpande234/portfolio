@@ -49,6 +49,7 @@ const ogImage = new URL('/og.png', Astro.site).href;
         try { saved = localStorage.getItem('theme'); } catch (e) {}
         var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
         document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');
       })();
     </script>
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
@@ -61,5 +62,21 @@ const ogImage = new URL('/og.png', Astro.site).href;
     </main>
     <Footer />
     <EasterEggs />
+    <script>
+      // Reveal each block when it is reached. `data-reveal="2"` waits two beats behind its neighbours.
+      const blocks = document.querySelectorAll<HTMLElement>('[data-reveal]');
+      const io = new IntersectionObserver((entries) => {
+        for (const e of entries) {
+          // Also show anything already scrolled past (a jump to #contact must not leave gaps above).
+          if (!e.isIntersecting && e.boundingClientRect.top > 0) continue;
+          e.target.classList.add('seen');
+          io.unobserve(e.target);
+        }
+      }, { rootMargin: '0px 0px -12% 0px' });
+      blocks.forEach((b) => {
+        b.style.setProperty('--wait', `${Number(b.dataset.reveal || 0) * 0.09}s`);
+        io.observe(b);
+      });
+    </script>
   </body>
 </html>

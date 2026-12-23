@@ -18,7 +18,11 @@ const projects = defineCollection({
     links: z
       .array(z.object({ label: z.string(), href: z.string().url() }))
       .default([]),
-    demo: z.enum(['canvas']).optional(), // an interactive demo shown on the card and the case study
+    only: z.string().optional(), // what makes this project different, shown highlighted
+    flow: z // how it works in a few steps, drawn as a flow on the home page
+      .array(z.object({ title: z.string(), text: z.string(), icon: z.string() }))
+      .default([]),
+    demo: z.enum(['canvas', 'video']).optional(), // what the home page shows beside the text
     screenshots: z
       .array(z.object({ src: image(), alt: z.string() }))
       .default([]),

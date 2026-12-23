@@ -1,0 +1,89 @@
+---
+title: Snuggle Sync
+order: 1
+kind: Personal
+stack: Flutter and Firebase
+summary: A small shared space for two people who are far apart. One draws, the other watches the line appear, and both can draw at once.
+note: Built solo with AI-assisted development. Not in the stores yet.
+only: Two people can draw at the same moment, on bad networks, and both phones still end up with exactly the same picture.
+description: Case study of Snuggle Sync, a Flutter and Firebase app with a real-time shared drawing canvas. System diagram, stroke sync, deterministic ordering, undo and offline queue.
+role: Built solo, with AI-assisted development. Not in the stores yet.
+demo: canvas
+flow:
+  - title: You draw
+    text: The line shows in the same frame. It never waits for the network.
+    icon: touch
+  - title: It travels in chunks
+    text: 24 points or 200 ms at a time. A retry can't create a duplicate.
+    icon: chunks
+  - title: The server adds a time
+    text: Realtime Database stamps each stroke, so nobody's phone clock matters.
+    icon: store
+  - title: Every phone sorts
+    text: The same rule runs on both. Drop cleared, hide undone, sort by time.
+    icon: order
+  - title: Same picture
+    text: Both screens match. The home-screen widget draws from the same strokes.
+    icon: phones
+---
+
+import CanvasDemo from '../../components/CanvasDemo.astro';
+import SamePicture from '../../components/SamePicture.astro';
+import SystemDiagram from '../../components/SystemDiagram.astro';
+import { snuggleSync } from '../../data/architecture';
+
+## The problem
+
+Long-distance partners, friends and family want a small shared space that feels alive. A chat thread does not. A canvas that updates while you watch does.
+
+Drawing is the easy part. The hard part is two people drawing at once over a flaky connection, and both screens ending up with the same picture.
+
+<div class="wide" data-reveal><CanvasDemo /></div>
+
+## What makes it different
+
+The simple way to build a shared canvas is to paint strokes as they arrive. On a bad network, each phone hears about them in a different order, so overlapping strokes stack differently and the two pictures slowly drift apart. Nobody sees an error.
+
+In Snuggle Sync no phone trusts arrival order. Try both ways:
+
+<SamePicture />
+
+The rule is one pure function with three steps. Keep only strokes from the current canvas, hide the ones whose latest event is an undo, then sort by server time, sequence number and id. There is no "main" phone and no merge step to get wrong. The demo above runs that same function in your browser.
+
+The backend needs the rule too, because it folds old strokes together to keep the canvas light. So it exists twice, in Dart and in TypeScript, and one shared test file fails if the two ever disagree.
+
+## How the system fits together
+
+Screens and rules never import Firebase. Only the data layer does. That is why the ordering rule can be tested in milliseconds without a backend, and why the screen has no idea whether you are online.
+
+<SystemDiagram data={snuggleSync} />
+
+## What else is in the app
+
+- **Pairing.** Email sign-in, then a short code connects two people into one private space.
+- **Everyday things.** Moods, countdowns, daily questions, daily snaps, shared notes, anniversaries and virtual hugs.
+- **A gallery.** Save a canvas as a memory and react to it.
+- **Home-screen widgets.** The latest drawing, today's snap and the next countdown, on Android and iOS.
+- **Two languages.** English and Spanish. A mood set in one language shows up in the other person's.
+
+## The bug that taught me the most
+
+Strokes appeared not to sync at all, or seemed to replace each other. There was no error anywhere.
+
+Realtime Database quietly turns a node into an array when all its keys are small numbers in a row. My chunk keys were `0`, `1`, `2`, so a stroke's chunks came back as a list and my code, which expected a map, dropped them.
+
+The fix was one letter: `c0`, `c1`, `c2`. It now lives in a small `StrokeChunkKey` type with a comment saying why, so nobody tidies it back.
+
+## Choices I would defend
+
+- **A plain notifier for painting, not BLoC state.** A moving finger produces far more updates than a screen should rebuild for.
+- **"Clear" starts a new version instead of deleting.** An offline phone can tell that its strokes belong to the old canvas, and ask you what to do with them.
+- **A push message says "look again", never "here is the picture".** Late or out-of-order messages can't leave an old drawing on the widget.
+
+## What I would improve
+
+The 24-point and 200 ms chunk sizes are starting values. I have not tuned them on real devices and networks, and the code says so.
+
+The Clear button is visible to everyone, and the server rejects it for people without permission. The app should hide it too.
+
+The quiet push that refreshes a partner's widget is written and tested but not deployed yet. Until then the widget catches up when the app opens, or about every 15 minutes on Android. After that come testers and the stores.

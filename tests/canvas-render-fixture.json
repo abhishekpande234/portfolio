@@ -1,0 +1,20 @@
+{
+  "description": "Shared cross-check fixture for CanvasRenderModel.resolveVisibleStrokes (lib/features/canvas/domain/services/canvas_render_model.dart) and its TypeScript port (backend/functions/src/canvas/internal/compactionAlgorithm.ts). Both a Dart test and a Jest test load this same file and assert the same expected output, so the two independently-maintained implementations of this algorithm can't silently diverge without a test catching it.",
+  "currentEpoch": 1,
+  "strokes": [
+    { "strokeId": "s1", "canvasEpoch": 1, "clientSequence": 1, "startedAtServer": 100, "startedAtClient": 100 },
+    { "strokeId": "s2", "canvasEpoch": 1, "clientSequence": 1, "startedAtServer": 200, "startedAtClient": 200 },
+    { "strokeId": "s3", "canvasEpoch": 1, "clientSequence": 1, "startedAtServer": 150, "startedAtClient": 150 },
+    { "strokeId": "s4", "canvasEpoch": 0, "clientSequence": 1, "startedAtServer": 50, "startedAtClient": 50 },
+    { "strokeId": "s5", "canvasEpoch": 1, "clientSequence": 2, "startedAtServer": 200, "startedAtClient": 200 },
+    { "strokeId": "s6", "canvasEpoch": 1, "clientSequence": 1, "startedAtServer": 300, "startedAtClient": 300 }
+  ],
+  "events": [
+    { "eventId": "e1", "type": "undo", "actorId": "user-a", "canvasEpoch": 1, "clientSequence": 5, "targetStrokeId": "s3" },
+    { "eventId": "e2", "type": "undo", "actorId": "user-a", "canvasEpoch": 1, "clientSequence": 3, "targetStrokeId": "s6" },
+    { "eventId": "e3", "type": "redo", "actorId": "user-a", "canvasEpoch": 1, "clientSequence": 4, "targetStrokeId": "s6" },
+    { "eventId": "e4", "type": "clear", "actorId": "user-a", "canvasEpoch": 1, "clientSequence": 10 },
+    { "eventId": "e5", "type": "undo", "actorId": "user-a", "canvasEpoch": 0, "clientSequence": 99, "targetStrokeId": "s1" }
+  ],
+  "expectedVisibleStrokeIdsInOrder": ["s1", "s2", "s5", "s6"]
+}

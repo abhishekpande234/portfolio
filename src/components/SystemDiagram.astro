@@ -1,0 +1,246 @@
+---
+// A system diagram you can explore. Point at a box to see what it does and what it talks to,
+// or follow a journey through the system step by step.
+import type { Architecture } from '../data/architecture';
+interface Props { data: Architecture }
+const { data } = Astro.props;
+const name = (id: string) => data.boxes.find((b) => b.id === id)!.name;
+const touches = (id: string) => data.links.filter((l) => l.includes(id)).map(([a, b]) => name(a === id ? b : a)).filter((n, i, all) => all.indexOf(n) === i);
+---
+<figure class="sys wide" data-sys data-links={JSON.stringify(data.links)} aria-label={data.label}>
+  <div class="sys-bar" role="group" aria-label="Follow a journey through the system">
+    <span class="sys-hint">Follow a journey</span>
+    {data.routes.map((r, i) => <button type="button" class="pill" data-route={i} aria-pressed="false">{r.name}</button>)}
+  </div>
+  <div class="sys-map" style={`--cols:${data.columns.length}`}>
+    <svg class="sys-wires" aria-hidden="true"></svg>
+    {data.columns.map((c, col) => (
+      <div class="sys-col">
+        <p class="sys-col-name"><strong>{c.name}</strong><span>{c.note}</span></p>
+        <div class="sys-boxes">
+          {data.boxes.filter((b) => b.col === col).map((b) => (
+            <button type="button" class="sys-box" data-box={b.id} data-what={b.what} data-touches={touches(b.id).join(', ')}>{b.name}</button>
+          ))}
+        </div>
+      </div>
+    ))}
+  </div>
+  <div class="sys-panel" aria-live="polite">
+    <div data-about>
+      <p class="sys-about-name" data-about-name>Point at any box</p>
+      <p class="sys-about-text" data-about-text>You will see what it does and which parts it talks to. Or pick a journey above.</p>
+      <p class="sys-about-text sys-touches" data-about-touches></p>
+    </div>
+    {data.routes.map((r, i) => (
+      <ol class="sys-route" data-steps={i} hidden>
+        {r.steps.map((s, n) => <li data-at={s.at.join(' ')}><button type="button">{n + 1}. {s.say}</button></li>)}
+      </ol>
+    ))}
+  </div>
+</figure>
+<style>
+  .sys { margin-inline: 0; padding: 1.25rem; border-radius: 1.25rem; background: var(--surface); }
+  .sys-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+  .sys-hint { margin-right: 0.35rem; font-size: 0.875rem; font-weight: 600; color: var(--muted); }
+  .sys-map { position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 0 clamp(1.5rem, 5%, 2.75rem); margin-top: 1.4rem; }
+  .sys-wires { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .sys-wires :global(path) { fill: none; stroke: var(--edge); stroke-width: 1.5; opacity: 0.55; stroke-linecap: round; }
+  .sys-wires :global(path.on) { stroke: var(--accent); stroke-width: 2.5; opacity: 1; }
+  .sys-wires :global(circle) { fill: var(--accent); }
+  .sys-col { display: flex; flex-direction: column; min-width: 0; }
+  .sys-col-name { min-height: 3.6rem; margin: 0 0 0.6rem; font-size: 0.8125rem; line-height: 1.35; color: var(--muted); }
+  .sys-col-name strong { display: block; font-size: 0.9375rem; color: var(--ink); }
+  .sys-boxes { display: flex; flex: 1; flex-direction: column; justify-content: space-around; gap: 1rem; }
+  .sys-box { width: 100%; min-height: 3.25rem; padding: 0.5rem 0.7rem; border: 1.5px solid var(--edge); border-radius: 0.7rem; background: var(--paper); color: var(--ink); font-size: 0.875rem; font-weight: 600; line-height: 1.25; text-align: left; cursor: pointer; }
+  .sys[data-focus] :global(.sys-box:not(.on)) { border-color: var(--line); color: var(--muted); }
+  .sys[data-focus] .sys-wires :global(path:not(.on)) { opacity: 0.18; }
+  .sys-box:global(.on) { border-color: var(--accent); }
+  .sys-box:global(.main) { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+  .sys-panel { min-height: 7.6rem; margin-top: 1.4rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+  .sys-about-name { margin: 0; font-family: var(--font-display); font-size: 1.0625rem; font-weight: 700; }
+  .sys-about-text { max-width: 44rem; margin: 0.2rem 0 0; font-size: 0.9375rem; line-height: 1.55; }
+  .sys-touches { color: var(--muted); font-size: 0.875rem; }
+  .sys-route { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: 0.75rem 1rem; margin: 0; padding: 0; list-style: none; }
+  .sys-route[hidden] { display: none; }
+  .sys-route button { width: 100%; padding: 0.5rem 0 0; border: 0; border-top: 3px solid var(--line); background: transparent; color: var(--muted); font-size: 0.875rem; line-height: 1.45; text-align: left; cursor: pointer; }
+  .sys-route li:global(.past) button { border-color: var(--accent); }
+  .sys-route li:global(.now) button { border-color: var(--accent); color: var(--ink); font-weight: 600; }
+  @media (prefers-reduced-motion: no-preference) {
+    .sys-box { transition: background-color 0.2s, border-color 0.2s, color 0.2s; }
+    .sys-wires :global(path) { transition: opacity 0.2s, stroke 0.2s; }
+    .sys-wires :global(path.draw) { stroke-dasharray: 1; stroke-dashoffset: 1; animation: wire 0.7s var(--late, 0s) ease-out forwards; }
+    @keyframes wire { to { stroke-dashoffset: 0; } }
+  }
+  /* On a phone the columns stack. Lit boxes replace the wires, and the explanation stays in view while you tap. */
+  @media (max-width: 720px) {
+    .sys { padding: 1rem; }
+    .sys-map { grid-template-columns: 1fr; gap: 1.4rem; }
+    .sys-col-name { min-height: 0; margin-bottom: 0.5rem; }
+    .sys-col-name strong { display: inline; margin-right: 0.5rem; }
+    .sys-boxes { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+    .sys-wires { display: none; }
+    .sys-panel { position: sticky; bottom: 0; z-index: 2; margin-inline: -1rem; padding: 0.9rem 1rem 1rem; border-radius: 0 0 1.25rem 1.25rem; background: var(--surface); }
+    .sys-route :global(li:not(.now)) { display: none; }
+    .sys-route { grid-template-columns: 1fr; gap: 0.25rem; }
+    .sys-route button { padding: 0.55rem 0 0.55rem 0.8rem; border-top: 0; border-left: 3px solid var(--line); }
+  }
+</style>
+<script>
+  const NS = 'http://www.w3.org/2000/svg';
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  document.querySelectorAll<HTMLElement>('[data-sys]').forEach((sys) => {
+    const map = sys.querySelector<HTMLElement>('.sys-map')!;
+    const svg = sys.querySelector<SVGSVGElement>('.sys-wires')!;
+    const boxes = Array.from(sys.querySelectorAll<HTMLButtonElement>('[data-box]'));
+    const byId = new Map(boxes.map((b) => [b.dataset.box!, b]));
+    const links: [string, string][] = JSON.parse(sys.dataset.links!);
+    const about = sys.querySelector<HTMLElement>('[data-about]')!;
+    const [aboutName, aboutText, aboutTouches] = ['name', 'text', 'touches'].map((k) => sys.querySelector<HTMLElement>(`[data-about-${k}]`)!);
+    const routeButtons = Array.from(sys.querySelectorAll<HTMLButtonElement>('[data-route]'));
+    const routes = Array.from(sys.querySelectorAll<HTMLElement>('[data-steps]'));
+    let paths: SVGPathElement[] = [];
+    let timer = 0;
+
+    const wire = () => {
+      const m = map.getBoundingClientRect();
+      const rect = (id: string) => {
+        const r = byId.get(id)!.getBoundingClientRect();
+        return { l: r.left - m.left, r: r.right - m.left, t: r.top - m.top, b: r.bottom - m.top, x: (r.left + r.right) / 2 - m.left, y: (r.top + r.bottom) / 2 - m.top };
+      };
+      const lit = paths.map((p) => p.classList.contains('on'));
+      paths = links.map(([from, to], i) => {
+        const a = rect(from);
+        const b = rect(to);
+        const p = document.createElementNS(NS, 'path');
+        let d: string;
+        if (Math.abs(a.x - b.x) < 8) {
+          // Same column: straight down to a neighbour, or round the outside past the boxes between them.
+          const [up, low] = a.y < b.y ? [a, b] : [b, a];
+          const between = boxes.some((k) => { const r = rect(k.dataset.box!); return Math.abs(r.x - a.x) < 8 && r.y > up.y + 1 && r.y < low.y - 1; });
+          d = between ? `M${up.r} ${up.y}C${up.r + 26} ${up.y} ${low.r + 26} ${low.y} ${low.r} ${low.y}` : `M${up.x} ${up.b}L${low.x} ${low.t}`;
+        } else {
+          const right = b.x > a.x;
+          const [x1, x2] = right ? [a.r, b.l] : [a.l, b.r];
+          const [y1, y2] = [a.y + (right ? -5 : 5), b.y + (right ? -5 : 5)]; // out and back do not overlap
+          const mid = (x1 + x2) / 2;
+          d = `M${x1} ${y1}C${mid} ${y1} ${mid} ${y2} ${x2} ${y2}`;
+        }
+        p.setAttribute('d', d);
+        if (lit[i]) p.classList.add('on');
+        return p;
+      });
+      svg.replaceChildren(...paths);
+    };
+
+    const light = (ids: string[], main: string | null) => {
+      sys.toggleAttribute('data-focus', ids.length > 0);
+      boxes.forEach((b) => {
+        b.classList.toggle('on', ids.includes(b.dataset.box!));
+        b.classList.toggle('main', b.dataset.box === main);
+      });
+      links.forEach(([a, b], i) => {
+        const on = main && ids[0] === main && !timer && !sys.dataset.route ? a === main || b === main : ids.includes(a) && ids.includes(b);
+        paths[i].classList.toggle('on', !!on);
+      });
+    };
+    // A dot runs along each lit wire, in the direction of the journey.
+    const pulse = (ids: string[]) => {
+      if (calm || !svg.getClientRects().length) return;
+      ids.slice(1).forEach((id, k) => {
+        const i = links.findIndex(([a, b]) => (a === ids[k] && b === id) || (b === ids[k] && a === id));
+        if (i < 0) return;
+        const path = paths[i];
+        const len = path.getTotalLength();
+        const start = path.getPointAtLength(0);
+        const m = map.getBoundingClientRect();
+        const r = byId.get(ids[k])!.getBoundingClientRect();
+        const gap = (x: number, y: number) => Math.hypot(Math.max(r.left - m.left - x, 0, x - (r.right - m.left)), Math.max(r.top - m.top - y, 0, y - (r.bottom - m.top)));
+        const end = path.getPointAtLength(len);
+        const forward = gap(start.x, start.y) <= gap(end.x, end.y);
+        const dot = document.createElementNS(NS, 'circle');
+        dot.setAttribute('r', '5');
+        svg.appendChild(dot);
+        const t0 = performance.now() + k * 550;
+        const move = (now: number) => {
+          const t = Math.min(1, Math.max(0, (now - t0) / 550));
+          const p = path.getPointAtLength(len * (forward ? t : 1 - t));
+          dot.setAttribute('cx', String(p.x));
+          dot.setAttribute('cy', String(p.y));
+          dot.style.opacity = now < t0 ? '0' : '1';
+          if (t < 1 && dot.isConnected) requestAnimationFrame(move);
+          else dot.remove();
+        };
+        requestAnimationFrame(move);
+      });
+    };
+
+    const endRoute = () => {
+      window.clearInterval(timer);
+      timer = 0;
+      delete sys.dataset.route;
+      routeButtons.forEach((b) => b.setAttribute('aria-pressed', 'false'));
+      routes.forEach((r) => { r.hidden = true; });
+      about.hidden = false;
+    };
+    const inspect = (box: HTMLButtonElement) => {
+      endRoute();
+      const id = box.dataset.box!;
+      const near = links.filter((l) => l.includes(id)).map(([a, b]) => (a === id ? b : a));
+      light([id, ...near], id);
+      aboutName.textContent = box.textContent;
+      aboutText.textContent = box.dataset.what!;
+      aboutTouches.textContent = `Talks to: ${box.dataset.touches}`;
+    };
+    const step = (route: HTMLElement, i: number) => {
+      const items = Array.from(route.children) as HTMLElement[];
+      items.forEach((li, k) => {
+        li.classList.toggle('past', k < i);
+        li.classList.toggle('now', k === i);
+        li.querySelector('button')!.toggleAttribute('aria-current', k === i);
+      });
+      const ids = items[i].dataset.at!.split(' ');
+      light(ids, ids[ids.length - 1]);
+      pulse(ids);
+    };
+    routeButtons.forEach((b, n) => b.addEventListener('click', () => {
+      endRoute();
+      about.hidden = true;
+      sys.dataset.route = String(n);
+      b.setAttribute('aria-pressed', 'true');
+      const route = routes[n];
+      route.hidden = false;
+      let i = 0;
+      step(route, 0);
+      timer = window.setInterval(() => {
+        if (++i >= route.children.length) { window.clearInterval(timer); timer = 0; return; }
+        step(route, i);
+      }, 2800);
+    }));
+    routes.forEach((route) => Array.from(route.children).forEach((li, i) => li.querySelector('button')!.addEventListener('click', () => {
+      window.clearInterval(timer);
+      timer = 0;
+      step(route, i);
+    })));
+
+    // Moving across the map must not cut a running journey short, so hover waits for it. A press always wins.
+    boxes.forEach((b) => {
+      b.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch' && !timer) inspect(b); });
+      b.addEventListener('focus', () => { if (b.matches(':focus-visible')) inspect(b); });
+      b.addEventListener('click', () => inspect(b));
+    });
+
+    wire();
+    new ResizeObserver(wire).observe(map);
+    void document.fonts?.ready.then(wire);
+    if (!calm) {
+      const io = new IntersectionObserver((es) => {
+        if (!es.some((e) => e.isIntersecting)) return;
+        io.disconnect();
+        paths.forEach((p, i) => { p.setAttribute('pathLength', '1'); p.classList.add('draw'); p.style.setProperty('--late', `${i * 0.07}s`); });
+        window.setTimeout(wire, 700 + links.length * 70); // back to plain wires
+      }, { threshold: 0.3 });
+      io.observe(map);
+    }
+  });
+</script>
