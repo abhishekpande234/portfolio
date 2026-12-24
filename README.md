@@ -17,10 +17,10 @@ Node 20.3 or newer is required (`.nvmrc` says 20).
 
 ## Two versions
 
-- **Version 1** is the branch `main`: one long page, warm colours.
-- **Version 2** is the branch `version-2` (this one): the portfolio as a code editor.
+- **Version 1** is kept on the branch `version-1`: one long page, warm colours.
+- **Version 2** is the portfolio as a code editor. It is live, on `main`. New work on it happens on `version-2` and is merged into `main`.
 
-Vercel puts `main` online. The files in `src/content/projects/`, `src/site.ts` and `src/lib/` are the same in both, so a change of words can be merged from one to the other.
+Vercel puts whatever is on `main` online. The words live in `src/content/projects/` and `src/site.ts` in both versions.
 
 ## Where things live
 
