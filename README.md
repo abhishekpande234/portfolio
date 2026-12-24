@@ -1,6 +1,6 @@
 # Abhishek Pande, portfolio
 
-A static portfolio built with Astro, TypeScript and Tailwind CSS. No backend. Fonts are self-hosted.
+A static portfolio built with Astro and TypeScript, designed as a code editor. No backend. Fonts are self-hosted.
 
 ## Run it locally
 
@@ -10,10 +10,17 @@ npm run dev        # http://localhost:4321
 npm run build      # static site in dist/
 npm run preview    # serve dist/ locally
 npm run check      # type-check Astro and TypeScript
-npm run test:rules # check the ported Stet and Snuggle Sync rules against the apps' own fixtures
+npm test           # check the ported rules against the apps' own fixtures, and the editor's lists
 ```
 
 Node 20.3 or newer is required (`.nvmrc` says 20).
+
+## Two versions
+
+- **Version 1** is the branch `main`: one long page, warm colours.
+- **Version 2** is the branch `version-2` (this one): the portfolio as a code editor.
+
+Vercel puts `main` online. The files in `src/content/projects/`, `src/site.ts` and `src/lib/` are the same in both, so a change of words can be merged from one to the other.
 
 ## Where things live
 
@@ -21,18 +28,20 @@ Node 20.3 or newer is required (`.nvmrc` says 20).
 |---|---|
 | Name, links, jobs, education, skills, about text | `src/site.ts` |
 | Projects and case studies | `src/content/projects/` (`.md`, or `.mdx` when a page uses demos) |
-| Home page | `src/pages/index.astro` |
-| Case study page template | `src/pages/projects/[slug].astro` |
-| Shared canvas demo (two phones) | `src/components/CanvasDemo.astro` |
-| "Same picture" demo (stroke ordering) | `src/components/SamePicture.astro`, rule in `src/lib/canvas-order.ts` |
-| "Say one sentence" demo (Stet) | `src/components/SayOnce.astro`, rules in `src/lib/stet-rules.ts` |
-| System diagrams | `src/components/SystemDiagram.astro`, content in `src/data/architecture.ts` |
-| Step-by-step flow on the home page | `src/components/FlowSteps.astro`, content in each project's `flow:` |
-| Stet film and captions | `src/components/StetVideo.astro`, `public/video/`, poster in `src/assets/projects/stet/` |
-| Web behind the hero that follows the cursor | `src/components/HeroWeb.astro` |
-| Spider-Man Easter eggs | `src/components/EasterEggs.astro` and the end of `src/styles/global.css` |
-| Colours and type | `src/styles/global.css` (CSS variables, light and dark; text sizes are the `.t-*` classes) |
+| The list of files in the explorer | `src/files.ts` (projects are added by themselves) |
+| Known issues, live demo list, skill search words | `src/data/editor.ts` |
+| System diagrams and debugger journeys | `src/data/architecture.ts` |
+| The editor window around every page | `src/layouts/Editor.astro`, `src/styles/editor.css` |
+| The pages inside it | `src/pages/`, `src/components/`, `src/styles/pages.css` |
+| Tabs, links and the back button | `src/scripts/pages.ts` |
+| Side bar, debugger, terminal, search box, spider | `side.ts`, `debug.ts`, `terminal.ts`, `palette.ts`, `spider.ts` in `src/scripts/` |
+| Demos | `src/scripts/demos/`, with their rules in `src/lib/` |
+| Colours (dark, light, friendly neighbourhood) | the top of `src/styles/editor.css`. Dark is the default |
 | Resume PDF, social image, favicon | `public/` |
+
+Every file in the explorer is a real page with its own address, complete in HTML. Inside the editor, a link fetches the next page and keeps the open ones, so a drawing or a paused film is still there when you come back.
+
+On phones the side bar is a drawer, the activity bar sits at the bottom, and the debugger docks above it. The query that decides this is in two places, `compact` in `src/scripts/util.ts` and the phone section of `src/styles/editor.css`. Keep them the same.
 
 ## Add a project
 
@@ -47,10 +56,10 @@ stack: Flutter, Firebase
 summary: One or two sentences for the card.
 note: One honest line under the summary (optional).
 only: What makes it different, in one sentence. Shown highlighted (optional).
-flow:                    # optional, drawn as steps on the home page
+flow:                    # optional, drawn as steps on the project page
   - title: You draw
     text: One short sentence.
-    icon: touch          # see the list in FlowSteps.astro
+    icon: touch          # used by version 1 only
 description: SEO description for the case study page.
 role: Your role (optional).
 links:                   # optional
@@ -75,7 +84,7 @@ screenshots:             # optional; images go in src/assets/projects/<name>/
 ...
 ```
 
-Every `##` heading becomes an entry in the "On this page" list. Leave a section out and it simply does not appear.
+Every `##` heading becomes an entry in the outline at the left. Leave a section out and it simply does not appear.
 
 Set `draft: true` to hide a project everywhere (home page, sitemap, its own page). `ind-niyam.md` is a draft. When the package is live on pub.dev, delete `draft: true` and add a pub.dev link under `links`.
 
@@ -89,7 +98,7 @@ Put images in `src/assets/projects/<project>/` and list them under `screenshots:
 
 ## The demos run the real rules
 
-`src/lib/stet-rules.ts` and `src/lib/canvas-order.ts` are ports of the apps' own code. `tests/` holds copies of the fixtures those apps test against. When a rule changes in an app, copy the fixture again and run `npm run test:rules`.
+`src/lib/stet-rules.ts` and `src/lib/canvas-order.ts` are ports of the apps' own code. `tests/` holds copies of the fixtures those apps test against. When a rule changes in an app, copy the fixture again and run `npm test`.
 
 ## Deploy
 
@@ -104,14 +113,13 @@ Put images in `src/assets/projects/<project>/` and list them under `screenshots:
 
 ## Easter eggs
 
-- A spider hangs from a thread at the right edge. The thread lengthens as you scroll.
+- A spider hangs from a thread at the right edge. On wide screens the thread lengthens as you scroll.
 - Press the spider to arm its web-shooter, then click anywhere to shoot a web. Press Esc or the spider again to stop.
-- Buttons show spider-sense tingle lines on hover and keyboard focus.
-- The Konami code (up, up, down, down, left, right, left, right, B, A) spreads webs over the corners.
+- The Konami code (up, up, down, down, left, right, left, right, B, A) shoots webs everywhere and switches to the red and blue theme. The terminal command `web` arms the web-shooter too.
 - The tab title changes when you switch away, and the console has a message.
 
 All of it is original artwork in the site's own colours. With "reduce motion" on, nothing animates.
 
 ## Checks
 
-Lighthouse mobile, measured locally against `npm run preview`: 100 for performance, accessibility, best practices and SEO on the home page and the Stet case study.
+Lighthouse mobile, measured locally against `npm run preview`: 100 for performance, accessibility, best practices and SEO on the home, Stet, Snuggle Sync and skills pages.

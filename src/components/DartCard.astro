@@ -1,0 +1,35 @@
+---
+// abhishek.dart: what I own, end to end, as code that runs. Behaviour: scripts/demos/dart.ts
+import { person } from '../site';
+const owns = [
+  { name: 'Requirements', text: 'What are we building, and for whom.', code: '<i class="k">final</i> brief = <i class="k">await</i> <i class="f">requirements</i>(idea);' },
+  { name: 'Architecture', text: 'Clean Architecture, BLoC/Cubit, repositories.', code: '<i class="k">final</i> plan = <i class="f">architecture</i>(brief);' },
+  { name: 'Build', text: 'Flutter for Android and iOS, native bridges when needed.', code: '<i class="k">final</i> app = <i class="k">await</i> <i class="f">build</i>(plan);' },
+  { name: 'Store release', text: 'Builds, versioning, Play Store and App Store.', code: '<i class="k">await</i> <i class="f">storeRelease</i>(app);' },
+  { name: 'Monitoring', text: 'Crashlytics, rollouts and hotfixes.', code: '<i class="f">monitoring</i>(app);' },
+];
+const head = [
+  '<i class="k">class</i> <i class="t">Abhishek</i> <i class="k">extends</i> <i class="t">FlutterDeveloper</i> {',
+  `  <i class="k">final</i> <i class="v">city</i> = <i class="s">'${person.city}'</i>;`,
+  `  <i class="k">final</i> <i class="v">years</i> = <i class="s">'4+'</i>;`,
+  `  <i class="k">final</i> <i class="v">platforms</i> = [<i class="s">'Android'</i>, <i class="s">'iOS'</i>];`,
+  '&nbsp;',
+];
+---
+<div class="group">
+  <div class="gtab"><span class="ic dart"></span>abhishek.dart</div>
+  <div class="code" data-dart>
+    {head.map((h) => <div class="l"><span set:html={h} /></div>)}
+    <div class="lens"><button type="button" data-run>Run</button><span>What I own, end to end</span></div>
+    <div class="l"><span set:html={'  <i class="t">Future</i>&lt;<i class="t">App</i>&gt; <i class="f">own</i>(<i class="t">Idea</i> idea) <i class="k">async</i> {'} /></div>
+    {owns.map((o) => (
+      <Fragment>
+        <div class="l note"><span><i class="c">// {o.text}</i></span></div>
+        <div class="l step" data-name={o.name} data-text={o.text}><span set:html={`    ${o.code}`} /></div>
+      </Fragment>
+    ))}
+    <div class="l"><span set:html={'    <i class="k">return</i> app;'} /></div>
+    <div class="l"><span set:html={'  }'} /></div>
+    <div class="l"><span>&#125;</span></div>
+  </div>
+</div>

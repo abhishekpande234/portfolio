@@ -1,0 +1,33 @@
+---
+import Editor from '../layouts/Editor.astro';
+import ExtLink from '../components/ExtLink.astro';
+import { person, experience, education } from '../site';
+const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+// A job marked as freelance is drawn as a side branch, because it overlapped with a full-time one.
+const jobs = experience.map((j) => ({ ...j, id: slug(j.company), side: /freelance/i.test(j.role) }));
+const outline = [...jobs.map((j) => ({ id: j.id, text: j.company })), { id: 'education', text: 'Education' }];
+---
+<Editor file="experience" title={`Experience | ${person.name}`} description={`Where ${person.name} has worked: ${experience.map((j) => j.company).join(', ')}. Flutter apps for Android and iOS, from requirements to store release.`} outline={outline}>
+  <h1>Experience</h1>
+  <p class="lead">My work as a commit graph, newest first. The side branch is freelance work that overlapped with a full-time job.</p>
+  {jobs.map((j, i) => (
+    <section class="commit">
+      <div class="lane" aria-hidden="true">
+        <svg viewBox="0 0 40 100" preserveAspectRatio="none"><path class="a" d={`M10 ${i ? 0 : 8}V100`} />{j.side && <path class="z" d="M10 0C10 14 28 6 28 20V80C28 94 10 86 10 100" />}</svg>
+        <b class:list={['dot', j.side && 'alt']}></b>
+      </div>
+      <div>
+        <h2 id={j.id}>{j.role}, {j.company}</h2>
+        <p class="meta">{j.dates}, {j.place}{/Present/.test(j.dates) && <span class="ref">current</span>}{j.side && <span class="ref z">freelance</span>}</p>
+        <ul>{j.bullets.map((b) => <li>{b}</li>)}</ul>
+        {j.apps && <p>{j.apps.label} on {j.apps.play && <ExtLink href={j.apps.play}>Play Store</ExtLink>}{j.apps.play && j.apps.apple && ' and '}{j.apps.apple && <ExtLink href={j.apps.apple}>App Store</ExtLink>}</p>}
+      </div>
+    </section>
+  ))}
+  {education.map((e, i) => (
+    <section class="commit">
+      <div class="lane" aria-hidden="true"><svg viewBox="0 0 40 100" preserveAspectRatio="none"><path class="a" d={`M10 0V${i === education.length - 1 ? 20 : 100}`} /></svg><b class="dot"></b></div>
+      <div>{i === 0 && <h2 id="education">Education</h2>}<p>{e.degree}, {e.school}, {e.year}</p></div>
+    </section>
+  ))}
+</Editor>

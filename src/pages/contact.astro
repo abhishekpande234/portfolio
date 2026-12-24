@@ -1,0 +1,20 @@
+---
+import Editor from '../layouts/Editor.astro';
+import ExtLink from '../components/ExtLink.astro';
+import { person } from '../site';
+const bare = (u: string) => u.replace(/^https:\/\/(www\.)?/, '');
+---
+<Editor file="contact" title={`Contact | ${person.name}`} description={`Contact ${person.name} by email, on LinkedIn or on GitHub.`}>
+  <h1>Want to talk Flutter? Email me.</h1>
+  <p class="acts"><a class="btn" href={`mailto:${person.email}`}>Email</a><button type="button" class="btn quiet" data-copy={person.email}>Copy address</button></p>
+  <div class="code json">
+    <div class="l"><span>&#123;</span></div>
+    <div class="l"><span>{'  '}<i class="v">"name"</i>: <i class="s">"{person.name}"</i>,</span></div>
+    <div class="l"><span>{'  '}<i class="v">"city"</i>: <i class="s">"{person.city}"</i>,</span></div>
+    <div class="l"><span>{'  '}<i class="v">"email"</i>: <i class="s">"<a href={`mailto:${person.email}`}>{person.email}</a>"</i>,</span></div>
+    <div class="l"><span>{'  '}<i class="v">"linkedin"</i>: <i class="s">"<ExtLink href={person.linkedin}>{bare(person.linkedin)}</ExtLink>"</i>,</span></div>
+    <div class="l"><span>{'  '}<i class="v">"github"</i>: <i class="s">"<ExtLink href={person.github}>{bare(person.github)}</ExtLink>"</i>,</span></div>
+    <div class="l"><span>{'  '}<i class="v">"resume"</i>: <i class="s">"<a href={person.resume} download>{person.resume.slice(1)}</a>"</i></span></div>
+    <div class="l"><span>&#125;</span></div>
+  </div>
+</Editor>

@@ -1,21 +1,14 @@
 ---
-import { getCollection } from 'astro:content';
-import Base from '../layouts/Base.astro';
-import ProjectCard from '../components/ProjectCard.astro';
+import Editor from '../layouts/Editor.astro';
 import HeroWeb from '../components/HeroWeb.astro';
-import Web from '../components/Web.astro';
-import { person, experience, education, skills, about } from '../site';
+import DartCard from '../components/DartCard.astro';
+import CanvasDemo from '../components/CanvasDemo.astro';
+import StetVideo from '../components/StetVideo.astro';
+import ExtLink from '../components/ExtLink.astro';
+import { getProjects } from '../files';
+import { person, experience, education, about } from '../site';
 
-const projects = (await getCollection('projects', ({ data }) => !data.draft)).sort((a, b) => a.data.order - b.data.order);
-
-const owns = [
-  ['Requirements', 'What are we building, and for whom.'],
-  ['Architecture', 'Clean Architecture, BLoC/Cubit, repositories.'],
-  ['Build', 'Flutter for Android and iOS, native bridges when needed.'],
-  ['Store release', 'Builds, versioning, Play Store and App Store.'],
-  ['Monitoring', 'Crashlytics, rollouts and hotfixes.'],
-];
-
+const projects = await getProjects();
 const description = `${person.name} is a Flutter developer and mobile product engineer in ${person.city}. 4+ years building Android and iOS apps, from requirements to store release.`;
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -30,108 +23,39 @@ const jsonLd = {
   alumniOf: education.map((e) => ({ '@type': 'CollegeOrUniversity', name: e.school.split(',')[0] })),
   worksFor: { '@type': 'Organization', name: experience[0].company },
 };
+const outline = [{ id: 'work', text: 'Selected projects' }, { id: 'about', text: 'About' }, { id: 'contact', text: 'Contact' }];
+// What the Carselona app lets a customer do, for the project that has no demo.
+const stops = [['Plan', 'Manage your subscription'], ['Upcoming', 'See the next cleanings'], ['Away', 'Say when you will not be home'], ['Report', 'Report an issue']];
 ---
-<Base title={`${person.name}, Flutter developer and mobile product engineer`} description={description} jsonLd={jsonLd}>
-  <!-- HERO -->
-  <section class="hero relative isolate">
-  <HeroWeb />
-  <div class="wrap flex flex-wrap items-center gap-x-14 gap-y-10 pb-20 pt-8 sm:pb-24 sm:pt-12">
-    <div class="flex min-w-0 flex-[1_1_28rem] flex-col gap-5">
-      <p class="eyebrow">Your friendly neighbourhood Flutter dev in {person.city}</p>
-      <h1 class="t-hero">{person.name}</h1>
-      <div>
-        <p class="m-0 font-display text-[clamp(1.1875rem,3vw,1.375rem)] font-semibold leading-[1.25]">Flutter developer / mobile product engineer.</p>
-        <svg aria-hidden="true" width="200" height="11" viewBox="0 0 260 14" fill="none" class="mt-2 block max-w-full"><path d="M3 8C25 1 40 14 65 7S105 1 130 8 175 14 200 7 240 2 257 8" stroke="var(--accent)" stroke-width="4" stroke-linecap="round"></path></svg>
-      </div>
-      <p class="m-0 max-w-[30rem] text-muted">{person.pitch}</p>
-      <div class="flex flex-wrap gap-3">
-        <a href="#work" class="btn btn-accent">See my work</a>
-        <a href={person.resume} class="btn btn-ghost" download>Resume <span aria-hidden="true">PDF</span></a>
-      </div>
+<Editor file="readme" title={`${person.name}, Flutter developer and mobile product engineer`} description={description} outline={outline} jsonLd={jsonLd}>
+  <div class="hero">
+    <HeroWeb />
+    <div class="intro">
+      <p class="hello">Your friendly neighbourhood Flutter dev in {person.city}</p>
+      <h1>{person.name}</h1>
+      <p class="role">Flutter developer / mobile product engineer.</p>
+      <p>{person.pitch}</p>
+      <p class="acts"><a class="btn" href="#work">See my work</a><a class="btn quiet" href="/resume/">Resume</a></p>
     </div>
-    <aside class="card relative min-w-0 flex-[1_1_22rem] max-w-[26rem] px-6 pb-2 pt-6 sm:px-7" aria-labelledby="owns-title">
-      <h2 id="owns-title" class="text-lg">What I own, end to end</h2>
-      <ol class="mt-3 list-none p-0">
-        {owns.map(([t, d], i) => (
-          <li class="flex items-start gap-3.5 border-t border-line py-3" data-reveal={i + 1}>
-            <span aria-hidden="true" class="flex size-[1.625rem] flex-none items-center justify-center rounded-full bg-accent text-[0.8125rem] font-bold text-on-accent">{i + 1}</span>
-            <span class="flex flex-col"><strong class="font-display text-[1.0625rem] leading-snug">{t}</strong><span class="t-small text-muted">{d}</span></span>
-          </li>
-        ))}
-      </ol>
-    </aside>
+    <DartCard />
   </div>
-  </section>
-
-  <!-- PROJECTS -->
-  <section id="work" class="wrap flex flex-col gap-8 pb-20 sm:pb-24" aria-labelledby="work-title">
-    <h2 id="work-title" class="t-section">Selected projects</h2>
-    {projects.map((e, i) => <ProjectCard entry={e} flip={i % 2 === 1} />)}
-  </section>
-
-  <!-- EXPERIENCE -->
-  <section id="experience" class="wrap flex flex-col gap-8 pb-20 sm:pb-24" aria-labelledby="exp-title">
-    <h2 id="exp-title" class="t-section">Experience</h2>
-    <div class="border-b border-line">
-      {experience.map((j) => (
-        <div class="flex flex-wrap gap-x-10 gap-y-3 border-t border-line py-7" data-reveal>
-          <p class="m-0 flex-[0_0_12.5rem] text-[0.9375rem] font-semibold text-muted">{j.dates}</p>
-          <div class="flex min-w-0 flex-[1_1_26rem] flex-col gap-3">
-            <h3 class="text-xl leading-snug">{j.role}, {j.company}</h3>
-            <p class="m-0 -mt-1 text-sm text-muted">{j.place}</p>
-            <ul class="m-0 flex max-w-[44rem] list-disc flex-col gap-1.5 pl-5 text-[0.9375rem] text-muted marker:text-accent-text">
-              {j.bullets.map((b) => <li>{b}</li>)}
-            </ul>
-            {j.apps && (
-              <p class="m-0 text-[0.9375rem]">
-                <span class="text-muted">{j.apps.label} on </span>
-                {j.apps.play && <a class="link !font-semibold" href={j.apps.play} rel="noopener" target="_blank">Play Store<span class="sr-only"> (opens in a new tab)</span></a>}
-                {j.apps.play && j.apps.apple && <span class="text-muted"> and </span>}
-                {j.apps.apple && <a class="link !font-semibold" href={j.apps.apple} rel="noopener" target="_blank">App Store<span class="sr-only"> (opens in a new tab)</span></a>}
-              </p>
-            )}
-          </div>
-        </div>
-      ))}
-    </div>
-    <div class="flex flex-col gap-1 text-muted">
-      <p class="m-0"><strong class="text-ink">Education</strong></p>
-      {education.map((e) => <p class="m-0">{e.degree}, {e.school}, {e.year}</p>)}
-    </div>
-  </section>
-
-  <!-- SKILLS -->
-  <section id="skills" class="wrap flex flex-col gap-8 pb-20 sm:pb-24" aria-labelledby="skills-title">
-    <h2 id="skills-title" class="t-section">Skills</h2>
-    <div class="grid gap-x-8 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
-      {skills.map((g, i) => (
-        <div class="flex flex-col gap-3" data-reveal={i % 3}>
-          <h3 class="text-base">{g.group}</h3>
-          <ul class="m-0 flex list-none flex-wrap gap-2 p-0">
-            {g.items.map((i) => <li class="chip">{i}</li>)}
-          </ul>
-        </div>
-      ))}
-    </div>
-  </section>
-
-  <!-- ABOUT -->
-  <section id="about" class="wrap flex flex-wrap gap-x-16 gap-y-6 pb-20 sm:pb-24" aria-labelledby="about-title">
-    <h2 id="about-title" class="t-section flex-[0_0_12.5rem]">About</h2>
-    <p class="m-0 min-w-0 max-w-[40rem] flex-[1_1_26rem] t-lead">{about}</p>
-  </section>
-
-  <!-- CONTACT -->
-  <section id="contact" class="wrap pb-6" aria-labelledby="contact-title">
-    <div class="on-panel relative flex flex-wrap items-center justify-between gap-x-12 gap-y-8 overflow-hidden rounded-[1.5rem] bg-panel px-7 py-10 text-on-panel sm:px-10 sm:py-12">
-      <Web class="pointer-events-none absolute right-0 top-0 text-on-panel opacity-[0.16]" />
-      <h2 id="contact-title" class="relative m-0 min-w-0 flex-[1_1_20rem] text-[clamp(1.5rem,4vw,2.125rem)]">Want to talk Flutter? Email me.</h2>
-      <div class="relative flex flex-wrap gap-3">
-        <a href={`mailto:${person.email}`} class="btn !bg-panel-accent !text-on-accent">Email</a>
-        <a href={person.linkedin} class="btn !border-[1.5px] !border-on-panel !text-on-panel" rel="noopener" target="_blank">LinkedIn<span class="sr-only"> (opens in a new tab)</span></a>
-        <a href={person.github} class="btn !border-[1.5px] !border-on-panel !text-on-panel" rel="noopener" target="_blank">GitHub<span class="sr-only"> (opens in a new tab)</span></a>
+  <h2 id="work">Selected projects</h2>
+  {projects.map(({ id, data: d }) => (
+    <section class="proj">
+      <div>
+        <h3><a href={`/projects/${id}/`}>{d.title}</a></h3>
+        <p>{d.summary}</p>
+        {d.only && <p class="only"><mark>{d.only}</mark></p>}
+        <p class="meta">{d.stack}. {d.note}</p>
+        <p class="links"><a href={`/projects/${id}/`}>Open {id}.md</a>{d.links.map((l) => <ExtLink href={l.href}>{l.label}</ExtLink>)}</p>
       </div>
-      <p class="relative m-0 basis-full text-[0.9375rem] opacity-80">{person.email}</p>
-    </div>
-  </section>
-</Base>
+      {d.demo === 'canvas' && <CanvasDemo />}
+      {d.demo === 'video' && <StetVideo />}
+      {id === 'carselona' && <ul class="stops">{stops.map(([a, b]) => <li><strong>{a}</strong><span>{b}</span></li>)}</ul>}
+    </section>
+  ))}
+  <h2 id="about">About</h2>
+  <p>{about}</p>
+  <h2 id="contact">Contact</h2>
+  <p>Want to talk Flutter? Email me at <a href={`mailto:${person.email}`}>{person.email}</a>, or find me on <ExtLink href={person.linkedin}>LinkedIn</ExtLink> and <ExtLink href={person.github}>GitHub</ExtLink>.</p>
+</Editor>

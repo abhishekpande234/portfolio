@@ -1,93 +1,31 @@
 ---
-import { getCollection, render } from 'astro:content';
-import Base from '../../layouts/Base.astro';
+import { render } from 'astro:content';
 import { Image } from 'astro:assets';
+import Editor from '../../layouts/Editor.astro';
+import Flow from '../../components/Flow.astro';
+import Table from '../../components/Table.astro';
+import ExtLink from '../../components/ExtLink.astro';
+import { getProjects } from '../../files';
 import { person } from '../../site';
 
 export async function getStaticPaths() {
-  const all = (await getCollection('projects', ({ data }) => !data.draft)).sort((a, b) => a.data.order - b.data.order);
-  return all.map((entry, i) => ({
-    params: { slug: entry.id },
-    props: { entry, next: all[(i + 1) % all.length], count: all.length },
-  }));
+  const all = await getProjects();
+  return all.map((entry, i) => ({ params: { slug: entry.id }, props: { entry, next: all[(i + 1) % all.length] } }));
 }
-const { entry, next, count } = Astro.props;
+const { entry, next } = Astro.props;
 const { Content, headings } = await render(entry);
 const d = entry.data;
-const toc = headings.filter((h) => h.depth === 2);
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'CreativeWork',
-  name: d.title,
-  description: d.description,
-  author: { '@type': 'Person', name: person.name },
-};
+const outline = headings.filter((h) => h.depth === 2).map((h) => ({ id: h.slug, text: h.text }));
+const jsonLd = { '@context': 'https://schema.org', '@type': 'CreativeWork', name: d.title, description: d.description, author: { '@type': 'Person', name: person.name } };
 ---
-<Base title={`${d.title} case study | ${person.name}`} description={d.description} type="article" jsonLd={jsonLd}>
-  <div class="wrap pb-20">
-    <p class="m-0 py-3"><a href="/#work" class="link">All projects</a></p>
-    <header class="flex flex-col gap-3.5 pb-4 pt-4">
-      <h1 class="t-page">{d.title}</h1>
-      <p class="eyebrow m-0">{d.kind} project, {d.stack}</p>
-      <p class="m-0 t-lead max-w-[42rem]">{d.summary}</p>
-      {d.only && <p class="only m-0 my-1 max-w-[46rem]" data-reveal><span>{d.only}</span></p>}
-      {d.role && <p class="t-small m-0 text-muted">{d.role}</p>}
-    </header>
-
-    {d.screenshots.length > 0 && (
-      <div class="card flex items-end justify-center gap-4 overflow-hidden px-6 pt-6">
-        {d.screenshots.map((s) => (
-          <div class="w-[11.5rem] flex-none rounded-t-[1.6rem] bg-[#14110f] p-[0.4rem] pb-0">
-            <Image src={s.src} alt={s.alt} widths={[300, 600]} sizes="184px" loading="lazy" class="block w-full rounded-t-[1.25rem]" />
-          </div>
-        ))}
-      </div>
-    )}
-
-    <div class="flex flex-wrap items-start gap-x-12 gap-y-10 pt-10">
-      <nav aria-label="On this page" class="toc flex flex-[0_0_11.5rem] flex-col gap-0.5 text-[0.9375rem] lg:sticky lg:top-8">
-        <span class="eyebrow mb-1.5">On this page</span>
-        {toc.map((h) => <a href={`#${h.slug}`} >{h.text}</a>)}
-        {d.links.length > 0 && <a href="#links">Links</a>}
-      </nav>
-      <div class="min-w-0 flex-[1_1_32rem]">
-        <div class="prose"><Content /></div>
-        {d.links.length > 0 && (
-          <section id="links" class="mt-14 flex max-w-[42rem] flex-col gap-4" aria-labelledby="links-title">
-            <h2 id="links-title" class="text-2xl">Links</h2>
-            <div class="flex flex-wrap gap-3">
-              {d.links.map((l) => <a href={l.href} class="btn btn-ghost" rel="noopener" target="_blank">{l.label}<span class="sr-only"> (opens in a new tab)</span></a>)}
-            </div>
-          </section>
-        )}
-      </div>
-    </div>
-
-    {count > 1 && (
-      <p class="m-0 mt-16 border-t border-line pt-6"><span class="text-muted">Next project: </span><a href={`/projects/${next.id}/`} class="link">{next.data.title}</a></p>
-    )}
-  </div>
-</Base>
-<style>
-  .toc a { padding: 0.3rem 0 0.3rem 0.8rem; border-left: 2px solid var(--line); color: var(--muted); font-weight: 500; line-height: 1.35; text-decoration: none; }
-  .toc a:hover { border-color: var(--edge); color: var(--ink); }
-  .toc a[aria-current] { border-color: var(--accent); color: var(--ink); font-weight: 600; }
-</style>
-<script>
-  // Mark the section being read in the list on the left.
-  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.toc a'));
-  const parts = links.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))));
-  const mark = () => {
-    const line = window.innerHeight * 0.35;
-    let now = 0;
-    parts.forEach((p, i) => { if (p && p.getBoundingClientRect().top < line) now = i; });
-    links.forEach((a, i) => (i === now ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
-  };
-  let waiting = false;
-  window.addEventListener('scroll', () => {
-    if (waiting) return;
-    waiting = true;
-    requestAnimationFrame(() => { mark(); waiting = false; });
-  }, { passive: true });
-  if (links.length) mark();
-</script>
+<Editor file={entry.id} title={`${d.title} case study | ${person.name}`} description={d.description} type="article" outline={outline} jsonLd={jsonLd}>
+  <h1>{d.title}</h1>
+  <p class="lead">{d.summary}</p>
+  <p class="meta">{d.kind} project. {d.stack}. {d.role}</p>
+  {d.links.length > 0 && <p class="acts">{d.links.map((l) => <ExtLink href={l.href} class="btn quiet">{l.label}</ExtLink>)}</p>}
+  {d.only && <p class="only"><mark>{d.only}</mark></p>}
+  {d.flow.length > 0 && <Flow steps={d.flow} />}
+  {d.screenshots.length > 0 && <div class="shots">{d.screenshots.map((s) => <Image src={s.src} alt={s.alt} widths={[300, 600]} sizes="184px" loading="lazy" />)}</div>}
+  <Content components={{ table: Table }} />
+  {next.id !== entry.id && <p class="next">Next project: <a href={`/projects/${next.id}/`}>{next.data.title}</a></p>}
+</Editor>

@@ -1,5 +1,6 @@
 ---
 // The 60-second Stet film. Nothing but the poster loads until someone presses play or picks a chapter.
+// Behaviour: scripts/demos/film.ts
 import { getImage } from 'astro:assets';
 import poster from '../assets/projects/stet/demo-poster.jpg';
 interface Props { chapters?: boolean }
@@ -15,75 +16,19 @@ const parts: [number, string][] = [
 ];
 const clock = (s: number) => `0:${String(Math.floor(s)).padStart(2, '0')}`;
 ---
-<div class="film" data-film>
+<div class="demo film" data-film>
   <div class="film-frame">
     <video playsinline preload="none" poster={img.src} width="1920" height="1080" aria-label="Stet in 60 seconds. A film with voiceover and captions.">
       <source src="/video/stet-demo.mp4" type="video/mp4" />
       <track kind="captions" src="/video/stet-demo.en.vtt" srclang="en" label="English" />
     </video>
-    <button type="button" class="film-play" aria-label="Watch, 60 seconds: the Stet film, with sound">
-      <span class="film-disc" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.500v15a1 1 0 0 0 1.500.86l12-7.500a1 1 0 0 0 0-1.720l-12-7.500A1 1 0 0 0 7 4.500z"/></svg></span>
-      <span class="film-label" aria-hidden="true">Watch, 60 seconds</span>
-    </button>
+    <button type="button" class="film-play"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2.500v11l9-5.500z" /></svg>Watch, 60 seconds<span class="sr">: the Stet film, with sound</span></button>
   </div>
   {chapters && (
     <div class="film-chapters" role="group" aria-label="Jump to a part of the film">
       {parts.map(([t, name]) => (
-        <button type="button" class="film-chapter" data-t={t}>
-          <span class="film-bar" aria-hidden="true"><i></i></span>
-          <span class="film-time">{clock(t)}</span>
-          <span>{name}</span>
-        </button>
+        <button type="button" class="film-chapter" data-t={t}><span class="film-bar" aria-hidden="true"><i></i></span><span class="film-time">{clock(t)}</span> {name}</button>
       ))}
     </div>
   )}
 </div>
-<style>
-  .film-frame { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 1rem; background: #0b0b10; }
-  .film video { display: block; width: 100%; height: 100%; }
-  .film-play { position: absolute; inset: 0; display: flex; align-items: flex-end; gap: 0.75rem; padding: clamp(0.75rem, 3%, 1.5rem); border: 0; background: transparent; color: #fff; cursor: pointer; }
-  .film-play:focus-visible { outline-color: #fff; outline-offset: -5px; border-radius: 1rem; }
-  .film-disc { display: grid; place-items: center; width: 3.25rem; height: 3.25rem; border-radius: 50%; background: #a99bff; color: #14121f; }
-  .film-label { align-self: flex-end; margin-bottom: 0.9rem; font-size: 0.9375rem; font-weight: 600; }
-  .film:global([data-started]) .film-play { display: none; }
-  .film-chapters { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.5rem; margin-top: 0.75rem; }
-  .film-chapter { display: flex; flex-direction: column; align-items: flex-start; padding: 0.35rem 0; border: 0; background: transparent; color: var(--ink); font-size: 0.875rem; font-weight: 600; line-height: 1.3; text-align: left; cursor: pointer; }
-  .film-bar { display: block; width: 100%; height: 4px; margin-bottom: 0.5rem; overflow: hidden; border-radius: 4px; background: var(--line); }
-  .film-bar i { display: block; height: 100%; width: 100%; background: var(--accent); transform: scaleX(var(--done, 0)); transform-origin: 0 50%; }
-  .film-chapter:hover .film-bar { background: var(--edge); }
-  .film-time { color: var(--muted); font-size: 0.8125rem; font-weight: 500; font-variant-numeric: tabular-nums; }
-  @media (prefers-reduced-motion: no-preference) {
-    .film-disc { transition: transform 0.2s ease-out; }
-    .film-play:hover .film-disc { transform: scale(1.1); }
-  }
-  @media (max-width: 720px) { .film-chapters { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem 1rem; } }
-</style>
-<script>
-  document.querySelectorAll<HTMLElement>('[data-film]').forEach((film) => {
-    const video = film.querySelector('video')!;
-    const chapters = Array.from(film.querySelectorAll<HTMLButtonElement>('[data-t]'));
-    const starts = chapters.map((c) => Number(c.dataset.t));
-    const begin = (t?: number) => {
-      const first = !('started' in film.dataset);
-      film.dataset.started = '';
-      video.controls = true;
-      if (first) for (const track of video.textTracks) track.mode = 'showing';
-      const seek = () => { if (t !== undefined) video.currentTime = t; };
-      if (video.readyState >= 1) seek();
-      else video.addEventListener('loadedmetadata', seek, { once: true });
-      void video.play().catch(() => {}); // the controls are there if the browser says no
-      if (first) video.focus({ preventScroll: true });
-    };
-    film.querySelector('.film-play')!.addEventListener('click', () => begin());
-    chapters.forEach((c, i) => c.addEventListener('click', () => begin(starts[i])));
-    video.addEventListener('timeupdate', () => {
-      chapters.forEach((c, i) => {
-        const end = starts[i + 1] ?? video.duration;
-        const done = Math.min(1, Math.max(0, (video.currentTime - starts[i]) / (end - starts[i])));
-        c.style.setProperty('--done', String(done));
-        if (done > 0 && done < 1) c.setAttribute('aria-current', 'true');
-        else c.removeAttribute('aria-current');
-      });
-    });
-  });
-</script>

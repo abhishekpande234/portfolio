@@ -1,0 +1,24 @@
+---
+import Editor from '../layouts/Editor.astro';
+import { person, skills } from '../site';
+const key = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '_');
+---
+<Editor file="skills" title={`Skills | ${person.name}`} description={`What ${person.name} works with: ${skills.flatMap((g) => g.items).slice(0, 12).join(', ')} and more.`}>
+  <h1 class="sr">Skills</h1>
+  <div class="split">
+    <div class="code">
+      <div class="l"><span><i class="v">name</i>: <i class="s">abhishek_pande</i></span></div>
+      <div class="l"><span><i class="v">description</i>: <i class="s">{person.role}</i></span></div>
+      <div class="l"><span>&nbsp;</span></div>
+      <div class="l"><span><i class="c"># Pick a skill to see where this site mentions it.</i></span></div>
+      <div class="l"><span><i class="v">dependencies</i>:</span></div>
+      {skills.map((g) => (
+        <Fragment>
+          <div class="l"><span>{'  '}<i class="v">{key(g.group)}</i>:</span></div>
+          {g.items.map((s) => <div class="l"><span>{'    - '}<button type="button" class="skill" data-skill={s} aria-pressed="false">{s}</button></span></div>)}
+        </Fragment>
+      ))}
+    </div>
+    <aside class="refs" aria-live="polite" aria-label="Where the skill is mentioned"></aside>
+  </div>
+</Editor>

@@ -1,0 +1,5 @@
+---
+// How a project works in a few steps. The steps light up one after another when they come into view.
+interface Props { steps: { title: string; text: string }[] }
+---
+<ol class="flow">{Astro.props.steps.map((s) => <li><strong>{s.title}</strong><span>{s.text}</span></li>)}</ol>

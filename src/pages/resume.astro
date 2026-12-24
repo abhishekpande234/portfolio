@@ -1,0 +1,11 @@
+---
+import Editor from '../layouts/Editor.astro';
+import ExtLink from '../components/ExtLink.astro';
+import { person } from '../site';
+---
+<Editor file="resume" title={`Resume | ${person.name}`} description={`Download the resume of ${person.name}, ${person.role}, as a PDF.`}>
+  <h1>Resume</h1>
+  <p class="lead">One PDF with my work, skills and education.</p>
+  <p class="acts"><a class="btn" href={person.resume} download>Download the PDF</a><ExtLink class="btn quiet" href={person.resume}>Open it</ExtLink></p>
+  <p>Or read it here: <a href="/experience/">experience.log</a>, <a href="/skills/">pubspec.yaml</a> and <a href="/#work">my projects</a>.</p>
+</Editor>
